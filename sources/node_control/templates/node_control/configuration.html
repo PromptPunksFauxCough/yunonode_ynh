@@ -1,0 +1,107 @@
+{% extends 'node_control/base.html' %}
+
+{% block title %}Configuration - Monerod Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <form method="post" class="card shadow p-4">
+        {% csrf_token %}
+        <h3 class="mb-4">Node Configuration</h3>
+        
+        <h5 class="mb-3 mt-2" style="border-bottom: 1px solid #444; padding-bottom: 10px;">Network & Connection</h5>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label>{{ form.network.label }}</label>
+                {{ form.network }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>{{ form.rpc_bind_ip.label }}</label>
+                {{ form.rpc_bind_ip }}
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label>{{ form.rpc_bind_port.label }}</label>
+                {{ form.rpc_bind_port }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>{{ form.p2p_bind_port.label }}</label>
+                {{ form.p2p_bind_port }}
+            </div>
+        </div>
+
+        <h5 class="mb-3 mt-3" style="border-bottom: 1px solid #444; padding-bottom: 10px;">Privacy & Auth</h5>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label>{{ form.tx_proxy.label }}</label>
+                {{ form.tx_proxy }}
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>{{ form.rpc_login.label }}</label>
+                {{ form.rpc_login }}
+            </div>
+        </div>
+
+        <h5 class="mb-3 mt-3" style="border-bottom: 1px solid #444; padding-bottom: 10px;">Storage & Performance</h5>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label>{{ form.data_dir.label }}</label>
+                {{ form.data_dir }}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label>{{ form.max_connections.label }}</label>
+                {{ form.max_connections }}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>{{ form.block_sync_size.label }}</label>
+                {{ form.block_sync_size }}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>{{ form.log_level.label }}</label>
+                {{ form.log_level }}
+            </div>
+        </div>
+
+        <h5 class="mb-3 mt-3" style="border-bottom: 1px solid #444; padding-bottom: 10px;">Mining</h5>
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label>{{ form.start_mining.label }}</label>
+                {{ form.start_mining }}
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>{{ form.mining_threads.label }}</label>
+                {{ form.mining_threads }}
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="form-check">
+                    {{ form.pruned }}
+                    <label class="form-check-label">{{ form.pruned.label }}</label>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="form-check">
+                    {{ form.db_salvage }}
+                    <label class="form-check-label">{{ form.db_salvage.label }}</label>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="form-check">
+                    {{ form.confirm_external_bind }}
+                    <label class="form-check-label">{{ form.confirm_external_bind.label }}</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Save Configuration</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

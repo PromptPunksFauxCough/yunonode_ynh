@@ -1,0 +1,92 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Stopping service..."
+
+ynh_systemctl --service="$app" --action="stop" --log_path="systemd"
+
+ynh_script_progression "Updating Django configuration..."
+
+secret_key=$(ynh_string_random --length=50)
+
+if [ "$new_path" = "/" ]; then
+    force_script_name=""
+    static_url="/static/"
+else
+    force_script_name="$new_path"
+    static_url="${new_path}/static/"
+fi
+
+cat > "$install_dir/monerod_manager/settings.py" << EOF
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = '$secret_key'
+DEBUG = False
+ALLOWED_HOSTS = ['$new_domain']
+FORCE_SCRIPT_NAME = '$force_script_name' or None
+STATIC_URL = '$static_url'
+STATIC_ROOT = '$install_dir/static/'
+DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': '$install_dir/db.sqlite3'}}
+MONEROD_BINARY_PATH = '/usr/local/bin/monerod'
+MONEROD_DATA_DIR = '$data_dir/monerod'
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'node_control',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'monerod_manager.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'monerod_manager.wsgi.application'
+
+LANGUAGE_CODE = 'en-us'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_TZ = True
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+EOF
+
+ynh_script_progression "Updating nginx configuration..."
+
+ynh_config_change_url_nginx
+
+ynh_script_progression "Starting service..."
+
+ynh_systemctl --service="$app" --action="start" --log_path="systemd"
+
+ynh_script_progression "URL change complete"

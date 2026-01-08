@@ -1,0 +1,10 @@
+#!/bin/bash
+
+source /usr/share/yunohost/helpers
+
+ynh_script_progression "Removing system configurations..."
+
+ynh_config_remove_systemd
+ynh_config_remove_nginx
+
+ynh_script_progression "Removal complete"

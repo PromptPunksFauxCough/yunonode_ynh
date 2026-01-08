@@ -1,0 +1,16 @@
+[Unit]
+Description=YunoNode - monerod web UI 
+After=network.target
+
+[Service]
+Type=exec
+User=__APP__
+Group=__APP__
+WorkingDirectory=__INSTALL_DIR__
+Environment="PATH=__INSTALL_DIR__/venv/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=__INSTALL_DIR__/venv/bin/gunicorn --bind 127.0.0.1:__PORT__ --workers 2 --timeout 120 monerod_manager.wsgi:application
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
