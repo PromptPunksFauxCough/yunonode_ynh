@@ -26,6 +26,7 @@ def dashboard(request):
         'config': config,
         'service_status': service_status,
         'stats': stats
+        'config_form': NodeConfigurationForm(instance=config),
     })
 
 def configuration(request):
