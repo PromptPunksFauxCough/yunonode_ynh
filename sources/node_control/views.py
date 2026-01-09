@@ -25,7 +25,7 @@ def dashboard(request):
     return render(request, 'node_control/dashboard.html', {
         'config': config,
         'service_status': service_status,
-        'stats': stats
+        'stats': stats,
         'config_form': NodeConfigurationForm(instance=config),
     })
 
