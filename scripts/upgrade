@@ -15,15 +15,45 @@ ynh_script_progression "Upgrading monerod..."
 
 arch=$(dpkg --print-architecture)
 case "$arch" in
-    amd64)  monero_url="https://downloads.getmonero.org/cli/linux64" ;;
-    i386)   monero_url="https://downloads.getmonero.org/cli/linux32" ;;
-    arm64)  monero_url="https://downloads.getmonero.org/cli/linuxarm8" ;;
-    armhf)  monero_url="https://downloads.getmonero.org/cli/linuxarm7" ;;
-    *)      ynh_die "Unsupported architecture: $arch" ;;
+    amd64)
+        monero_url="https://downloads.getmonero.org/cli/linux64"
+        monero_pattern="monero-linux-x64-v"
+        ;;
+    i386)
+        monero_url="https://downloads.getmonero.org/cli/linux32"
+        monero_pattern="monero-linux-x86-v"
+        ;;
+    arm64)
+        monero_url="https://downloads.getmonero.org/cli/linuxarm8"
+        monero_pattern="monero-linux-armv8-v"
+        ;;
+    armhf)
+        monero_url="https://downloads.getmonero.org/cli/linuxarm7"
+        monero_pattern="monero-linux-armv7-v"
+        ;;
+    *)
+        ynh_die "Unsupported architecture: $arch"
+        ;;
 esac
 
 tempdir=$(mktemp -d)
+
+wget -q -O "$tempdir/hashes.txt" "https://www.getmonero.org/downloads/hashes.txt"
+expected_hash=$(grep "${monero_pattern}.*\.tar\.bz2$" "$tempdir/hashes.txt" | awk '{print $1}')
+
+if [ -z "$expected_hash" ]; then
+    rm -rf "$tempdir"
+    ynh_die "Could not find hash for architecture: $arch"
+fi
+
 wget -q -O "$tempdir/monero.tar.bz2" "$monero_url"
+actual_hash=$(sha256sum "$tempdir/monero.tar.bz2" | awk '{print $1}')
+
+if [ "$actual_hash" != "$expected_hash" ]; then
+    rm -rf "$tempdir"
+    ynh_die "SHA256 verification failed! Expected: $expected_hash, Got: $actual_hash"
+fi
+
 tar -xjf "$tempdir/monero.tar.bz2" -C "$tempdir"
 install -m 755 "$tempdir"/monero-*/monerod /usr/local/bin/monerod
 rm -rf "$tempdir"
