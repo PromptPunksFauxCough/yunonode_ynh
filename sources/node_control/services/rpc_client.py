@@ -5,7 +5,7 @@ from requests.exceptions import ConnectionError, Timeout
 class MonerodRPCClient:
     def __init__(self, host='127.0.0.1', port=18081):
         self.url = f"http://{host}:{port}/json_rpc"
-        self.timeout = 3
+        self.timeout = 10
 
     def _call(self, method, params=None):
         payload = {'jsonrpc': '2.0', 'id': '0', 'method': method, 'params': params or {}}
